@@ -1,30 +1,38 @@
 //////////////////////////////////////////////////////////////
-// SMD Stencil Template (zentriert)
-// Grundlage: KiCad F.Paste → SVG
-// Verwendung: direkt lauffähig
+// Parametrische SMD-Stencil mit vollständigem PCB-Cutout
+// PCB-Kontur definiert den Innenbereich der Schablone
 //////////////////////////////////////////////////////////////
 
 // =====================
 // PARAMETER
 // =====================
 
-stencil_thickness = 0.12;   // mm
-stencil_size_x    = 120;    // mm
-stencil_size_y    = 100;    // mm
+// Projektname
+pcb_name = "SMD-NE555";
 
-svg_file = "SMD-NE555-F_Paste.svg";
+// Dateinamen automatisch
+paste_svg = str(pcb_name, "-F_Paste.svg");
+edge_svg  = str(pcb_name, "-Edge_Cuts.svg");
 
-// optional spiegeln (KiCad je nach Export)
+// Stencil
+stencil_thickness = 0.12;
+
+// PCB
+pcb_clearance = 0.10;   // Spiel für Einlegen
+pcb_thickness = 1.6; // Leiterplattendicke
+
+// Gesamtgröße (muss größer als PCB sein!)
+stencil_size_x = 120;
+stencil_size_y = 100;
+
+// Verhalten
 mirror_y = true;
-
-// Rahmen
-frame_enable = true;
-frame_width  = 10;
 
 // Löcher
 holes_enable = true;
 hole_diameter = 3;
 hole_offset   = 5;
+
 
 // =====================
 // MODULE
@@ -34,9 +42,9 @@ hole_offset   = 5;
 module paste_layer() {
     if (mirror_y)
         scale([1,-1,1])
-            import(svg_file, center=true);
+            import(paste_svg, center=true);
     else
-        import(svg_file, center=true);
+        import(paste_svg, center=true);
 }
 
 // Grundplatte
@@ -73,6 +81,15 @@ module alignment_holes() {
                              $fn = 40);
 }
 
+module edge_layer() {
+    if (mirror_y)
+        scale([1,-1,1])
+            import(edge_svg, center=true);
+    else
+        import(edge_svg, center=true);
+}
+
+
 // =====================
 // HAUPTMODELL
 // =====================
@@ -89,4 +106,5 @@ difference() {
 
     // Fixierlöcher
     alignment_holes();
-}
+    
+
